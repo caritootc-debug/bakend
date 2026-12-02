@@ -23,16 +23,28 @@ def mis_horarios(
     return horarios_service.listar_horarios_de_operario(db, operario.id)
 
 
+@router.get("/operario/{id_operario}", response_model=list[HorarioResponse])
+def horarios_de_operario(
+    id_operario: int,
+    db: Session = Depends(get_db),
+    _: Personas = Depends(get_current_staff),
+):
+    """RF-07.1: semana completa de un operario, ordenada de lunes a domingo."""
+
+    return horarios_service.listar_horarios_de_operario(db, id_operario)
+
+
 @router.get("", response_model=list[HorarioResponse])
 def listar_horarios(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     id_operario: int | None = None,
     dia: str | None = None,
+    es_libre: bool | None = None,
     db: Session = Depends(get_db),
     _: Personas = Depends(get_current_staff),
 ):
-    return horarios_service.listar_horarios(db, skip, limit, id_operario, dia)
+    return horarios_service.listar_horarios(db, skip, limit, id_operario, dia, es_libre)
 
 
 @router.post("", response_model=HorarioResponse, status_code=status.HTTP_201_CREATED)
